@@ -19,7 +19,7 @@ footer {
 
 .footer-grid {
   width: 100%;
-  max-width: 1280px;
+  max-width: none;
   margin: 0 auto;
   display: grid;
   grid-template-columns: 1.3fr 1fr 1fr 1.2fr;
