@@ -6,9 +6,9 @@
 }
 
 main {
-  max-width: 1360px;
+  max-width: none;
   margin: 0 auto;
-  padding: 32px 24px 56px;
+  padding: 32px 32px 56px;
 }
 
 .catalogo {
@@ -21,8 +21,8 @@ main {
 /* ---------- FILTROS ---------- */
 
 .categorias {
-  width: 280px;
-  min-width: 280px;
+  width: 300px;
+  min-width: 300px;
   position: sticky;
   top: 92px;
   background: var(--hc-surface, #111);
@@ -145,7 +145,7 @@ main {
 
 .grid-produtos {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
   gap: 20px;
   align-items: start;
 }
