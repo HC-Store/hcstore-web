@@ -34,6 +34,7 @@ export interface ConfigHome {
 export class HomeComponent implements OnInit {
   modalAberto: ModalTipo = null;
   indiceLancamento = 0;
+  readonly qtdVisiveis = 4;
 
   config: ConfigHome = {
     videoUrl: 'assets/video/banner-home.mp4',
@@ -73,26 +74,25 @@ export class HomeComponent implements OnInit {
   get lancamentosVisiveis(): DestaqueProduto[] {
     const lancamentos = this.config.lancamentos || [];
 
-    if (lancamentos.length <= 2) {
+    if (lancamentos.length <= this.qtdVisiveis) {
       return lancamentos;
     }
 
-    return [
-      lancamentos[this.indiceLancamento],
-      lancamentos[(this.indiceLancamento + 1) % lancamentos.length]
-    ];
+    return Array.from({ length: this.qtdVisiveis }, (_, i) =>
+      lancamentos[(this.indiceLancamento + i) % lancamentos.length]
+    );
   }
 
   anteriorLancamento(): void {
     const total = this.config.lancamentos.length;
-    if (total <= 2) return;
+    if (total <= this.qtdVisiveis) return;
 
     this.indiceLancamento = (this.indiceLancamento - 1 + total) % total;
   }
 
   proximoLancamento(): void {
     const total = this.config.lancamentos.length;
-    if (total <= 2) return;
+    if (total <= this.qtdVisiveis) return;
 
     this.indiceLancamento = (this.indiceLancamento + 1) % total;
   }

@@ -90,7 +90,7 @@
         class="carousel-btn carousel-btn-left"
         type="button"
         aria-label="Anteriores"
-        [disabled]="config.lancamentos.length <= 2"
+        [disabled]="config.lancamentos.length <= qtdVisiveis"
         (click)="anteriorLancamento()"
       >
         ‹
@@ -110,7 +110,7 @@
         class="carousel-btn carousel-btn-right"
         type="button"
         aria-label="Próximos"
-        [disabled]="config.lancamentos.length <= 2"
+        [disabled]="config.lancamentos.length <= qtdVisiveis"
         (click)="proximoLancamento()"
       >
         ›
