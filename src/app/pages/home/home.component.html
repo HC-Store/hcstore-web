@@ -3,75 +3,93 @@
   (openCart)="abrirCart()"
 ></app-header>
 
-<main>
-  <section class="banner">
-    <video autoplay muted loop playsinline class="video-banner">
-      <source [src]="config.videoUrl" type="video/mp4" />
-    </video>
-    <div class="overlay"></div>
-    <div class="texto-banner">
-      <h1>Seu estilo fala antes de você.</h1>
-      <button class="btn-banner" routerLink="/product-list">Explore seu estilo</button>
+<main class="home">
+  <!-- HERO -->
+  <section class="hero-wrap">
+    <div class="hero">
+      <span class="hero-watermark">HC</span>
+      <span class="hero-tag">DROP 2026</span>
+      <h1 class="hero-title">NOVA<br />COLEÇÃO.</h1>
+      <p class="hero-subtitle">Seu estilo fala antes de você. Peças novas pra você vestir sua identidade.</p>
+      <a class="hero-btn" routerLink="/product-list">VER TUDO &nbsp;→</a>
+    </div>
+
+    <div class="hero-media" *ngIf="config.videoUrl">
+      <video autoplay muted loop playsinline class="video-banner">
+        <source [src]="config.videoUrl" type="video/mp4" />
+      </video>
     </div>
   </section>
 
-  <br />
+  <!-- CATEGORIAS -->
+  <section class="section">
+    <div class="section-head">
+      <h2 class="section-title">CATEGORIAS</h2>
+    </div>
 
-  <section class="menu1">
-    <div class="item">
-      <img [src]="config.banner1" alt="Tênis" />
-      <div class="overlay">
-        <h3>Tênis</h3>
-        <a routerLink="/product-list" [queryParams]="{ categoria: 'Tenis' }" class="explorar">Explore →</a>
-      </div>
+    <div class="chips">
+      <a routerLink="/product-list" class="chip chip-active">Todos</a>
+      <a routerLink="/product-list" [queryParams]="{ categoria: 'Tenis' }" class="chip">Tênis</a>
+      <a routerLink="/product-list" [queryParams]="{ categoria: 'Acessorios' }" class="chip">Acessórios</a>
+      <a routerLink="/product-list" class="chip">Roupas</a>
     </div>
-    <div class="item">
-      <img [src]="config.banner2" alt="Acessórios" />
-      <div class="overlay">
-        <h3>Acessórios</h3>
-        <a routerLink="/product-list" [queryParams]="{ categoria: 'Acessorios' }" class="explorar">Explore →</a>
+
+    <div class="menu1">
+      <div class="item">
+        <img [src]="config.banner1" alt="Tênis" />
+        <div class="overlay">
+          <h3>Tênis</h3>
+          <a routerLink="/product-list" [queryParams]="{ categoria: 'Tenis' }" class="explorar">EXPLORE →</a>
+        </div>
       </div>
-    </div>
-    <div class="item">
-      <img [src]="config.banner3" alt="Roupas" />
-      <div class="overlay">
-        <h3>Roupas</h3>
-        <a routerLink="/product-list" class="explorar">Explore →</a>
+      <div class="item">
+        <img [src]="config.banner2" alt="Acessórios" />
+        <div class="overlay">
+          <h3>Acessórios</h3>
+          <a routerLink="/product-list" [queryParams]="{ categoria: 'Acessorios' }" class="explorar">EXPLORE →</a>
+        </div>
+      </div>
+      <div class="item">
+        <img [src]="config.banner3" alt="Roupas" />
+        <div class="overlay">
+          <h3>Roupas</h3>
+          <a routerLink="/product-list" class="explorar">EXPLORE →</a>
+        </div>
       </div>
     </div>
   </section>
 
-  <section class="menu2">
-    <div class="topo">
-      <div>
-        <h3 class="drop">Drops Selecionados</h3>
-        <h1 class="text_inspire">Inspire-se</h1>
-      </div>
-      <a routerLink="/product-list" class="text_conferir text_conferir_light">CONFERIR →</a>
+  <!-- DROPS SELECIONADOS -->
+  <section class="section menu2" *ngIf="config.destaques.length > 0">
+    <div class="section-head">
+      <h2 class="section-title">INSPIRE-SE</h2>
+      <a routerLink="/product-list" class="see-all">VER TODOS</a>
     </div>
+    <p class="section-sub">Drops selecionados</p>
+
     <div class="grid">
-      <div class="item2" *ngFor="let d of config.destaques">
-        <a [routerLink]="['/product-detail', d.id]">
+      <a class="card" *ngFor="let d of config.destaques" [routerLink]="['/product-detail', d.id]">
+        <div class="card-img">
           <img [src]="d.imagem" [alt]="d.titulo" />
-        </a>
-        <p class="desc"><strong>{{ d.titulo }}</strong></p>
-      </div>
+        </div>
+        <p class="card-name">{{ d.titulo }}</p>
+      </a>
     </div>
   </section>
 
-  <section class="menu3">
-    <div class="topo2">
-      <div>
-        <h2 class="novidades">Novidades</h2>
-        <h1 class="lancamentos">Últimos lançamentos</h1>
-      </div>
-      <a routerLink="/product-list" class="text_conferir text_conferir_dark">CONFERIR →</a>
+  <!-- NOVIDADES -->
+  <section class="section menu3" *ngIf="config.lancamentos.length > 0">
+    <div class="section-head">
+      <h2 class="section-title">NOVIDADES</h2>
+      <a routerLink="/product-list" class="see-all">VER TODOS</a>
     </div>
-    <div class="carousel-lancamentos" *ngIf="config.lancamentos.length > 0">
+    <p class="section-sub">Últimos lançamentos da loja</p>
+
+    <div class="carousel-lancamentos">
       <button
         class="carousel-btn carousel-btn-left"
         type="button"
-        aria-label="Camisas anteriores"
+        aria-label="Anteriores"
         [disabled]="config.lancamentos.length <= 2"
         (click)="anteriorLancamento()"
       >
@@ -79,17 +97,19 @@
       </button>
 
       <div class="grid2">
-        <div class="item3" *ngFor="let l of lancamentosVisiveis">
-          <a [routerLink]="['/product-detail', l.id]">
+        <a class="card" *ngFor="let l of lancamentosVisiveis" [routerLink]="['/product-detail', l.id]">
+          <div class="card-img tall">
             <img [src]="l.imagem" [alt]="l.titulo" />
-          </a>
-        </div>
+            <span class="new-tag">NOVO</span>
+          </div>
+          <p class="card-name" *ngIf="l.titulo">{{ l.titulo }}</p>
+        </a>
       </div>
 
       <button
         class="carousel-btn carousel-btn-right"
         type="button"
-        aria-label="Próximas camisas"
+        aria-label="Próximos"
         [disabled]="config.lancamentos.length <= 2"
         (click)="proximoLancamento()"
       >
