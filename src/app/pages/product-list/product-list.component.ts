@@ -108,6 +108,13 @@ export class ProductListComponent implements OnInit, AfterViewInit, OnDestroy {
       return;
     }
 
+    // Com filtro ativo (categoria, tamanho ou preço) só aparecem produtos que
+    // realmente batem com o filtro; o complemento é só para "Todos os Produtos".
+    if (this.temFiltroAtivo) {
+      this.produtosExibidos = pagina;
+      return;
+    }
+
     const faltam = (this.colunas - (pagina.length % this.colunas)) % this.colunas;
     if (faltam === 0) {
       this.produtosExibidos = pagina;
@@ -153,6 +160,13 @@ export class ProductListComponent implements OnInit, AfterViewInit, OnDestroy {
 
   get produtosFiltrados(): Produto[] {
     return this.aplicarFiltrosLocais(this.produtos);
+  }
+
+  get temFiltroAtivo(): boolean {
+    const categoria = this.categoriaSelecionada;
+    return (!!categoria && categoria !== 'Todos os Produtos')
+      || !!this.tamanhoSelecionado
+      || !!this.precoSelecionado;
   }
 
   get totalPaginas(): number {
