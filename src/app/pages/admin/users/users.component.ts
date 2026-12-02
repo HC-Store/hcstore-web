@@ -37,7 +37,7 @@ export class UsersComponent implements OnInit {
     this.carregando = true;
     this.api.getUsuarios().subscribe({
       next: (res) => {
-        this.usuarios = res;
+        this.usuarios = this.maisRecentesPrimeiro(Array.isArray(res) ? res : []);
         this.carregando = false;
       },
       error: () => {
@@ -45,6 +45,15 @@ export class UsersComponent implements OnInit {
         this.carregando = false;
       }
     });
+  }
+
+  /** Mais recente primeiro (createdAt; se faltar, usa o id). */
+  private maisRecentesPrimeiro(lista: any[]): any[] {
+    const tempo = (x: any) => {
+      const t = x?.createdAt ? new Date(x.createdAt).getTime() : NaN;
+      return Number.isNaN(t) ? 0 : t;
+    };
+    return [...lista].sort((a, b) => tempo(b) - tempo(a) || Number(b?.id || 0) - Number(a?.id || 0));
   }
 
   openForm(): void {
