@@ -32,6 +32,26 @@ html {
   -webkit-text-size-adjust: 100%;
 }
 
+/* Telas grandes: textos (rem) crescem junto, para o conteúdo não parecer
+   pequeno e perdido. O painel admin mantém o tamanho padrão. */
+@media (min-width: 1920px) {
+  html:not(:has(.admin-app)) {
+    font-size: 18px;
+  }
+}
+
+@media (min-width: 2560px) {
+  html:not(:has(.admin-app)) {
+    font-size: 20px;
+  }
+}
+
+@media (min-width: 3200px) {
+  html:not(:has(.admin-app)) {
+    font-size: 22px;
+  }
+}
+
 body {
   margin: 0;
   background: var(--hc-bg);
