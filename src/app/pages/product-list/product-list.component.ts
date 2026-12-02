@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, NgZone, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 
 import { HeaderComponent } from '../../layout/header/header.component';
@@ -17,7 +17,7 @@ type Categoria = { id: number; nome: string };
   templateUrl: './product-list.component.html',
   styleUrls: ['./product-list.component.css']
 })
-export class ProductListComponent implements OnInit {
+export class ProductListComponent implements OnInit, AfterViewInit, OnDestroy {
   modalAberto: ModalTipo = null;
   filtroAberto = false;
 
@@ -43,14 +43,84 @@ export class ProductListComponent implements OnInit {
   paginaAtual = 1;
   produtosPorPagina = 6;
 
+  // Catálogo completo (sem filtros), usado para completar a última linha da grade
+  private todosProdutos: Produto[] = [];
+  // Produtos da página + complemento para a última linha ficar cheia
+  produtosExibidos: Produto[] = [];
+
+  @ViewChild('grid') private gridRef?: ElementRef<HTMLElement>;
+  private colunas = 1;
+  private resizeObserver?: ResizeObserver;
+
   constructor(
     private produtosService: ProdutosService,
-    private route: ActivatedRoute
+    private route: ActivatedRoute,
+    private zone: NgZone
   ) {}
 
   ngOnInit(): void {
     this.carregarCategorias();
     this.carregarProdutos();
+    this.produtosService.listar().subscribe(res => {
+      this.todosProdutos = Array.isArray(res) ? res : [];
+      this.atualizarExibidos();
+    });
+  }
+
+  ngAfterViewInit(): void {
+    const grid = this.gridRef?.nativeElement;
+    if (!grid || typeof ResizeObserver === 'undefined') return;
+
+    // A quantidade de colunas muda com a largura da tela; o CSS é a fonte da verdade.
+    this.resizeObserver = new ResizeObserver(() =>
+      this.zone.run(() => this.atualizarExibidos())
+    );
+    this.resizeObserver.observe(grid);
+  }
+
+  ngOnDestroy(): void {
+    this.resizeObserver?.disconnect();
+  }
+
+  /** Lê quantas colunas a grade tem agora (mesma regra do CSS, em qualquer largura). */
+  private medirColunas(): number {
+    const grid = this.gridRef?.nativeElement;
+    if (!grid) return this.colunas;
+
+    const trilhas = getComputedStyle(grid).gridTemplateColumns;
+    const n = trilhas && trilhas !== 'none'
+      ? trilhas.split(' ').filter(Boolean).length
+      : 1;
+
+    return Math.max(1, n);
+  }
+
+  /**
+   * Monta a lista da página e completa a última linha com outros produtos da loja
+   * (os que não estão na página), para nunca sobrar espaço vazio na grade.
+   */
+  atualizarExibidos(): void {
+    this.colunas = this.medirColunas();
+
+    const pagina = this.produtosPaginados;
+    if (pagina.length === 0) {
+      this.produtosExibidos = pagina;
+      return;
+    }
+
+    const faltam = (this.colunas - (pagina.length % this.colunas)) % this.colunas;
+    if (faltam === 0) {
+      this.produtosExibidos = pagina;
+      return;
+    }
+
+    const idsNaPagina = new Set(pagina.map(p => p.id));
+    const candidatos = this.todosProdutos.filter(p => !idsNaPagina.has(p.id));
+    // Se a loja tem poucos produtos, repete a partir do começo para fechar a linha
+    const pool = candidatos.length > 0 ? candidatos : pagina;
+
+    const complemento = Array.from({ length: faltam }, (_, i) => pool[i % pool.length]);
+    this.produtosExibidos = [...pagina, ...complemento];
   }
 
   carregarProdutos(): void {
@@ -61,6 +131,7 @@ export class ProductListComponent implements OnInit {
         const produtos = Array.isArray(res) ? res : [];
         this.produtos = this.aplicarFiltrosLocais(produtos);
         this.paginaAtual = 1;
+        this.atualizarExibidos();
       },
       error: (err) => console.error('Erro ao carregar produtos:', err)
     });
@@ -154,6 +225,7 @@ export class ProductListComponent implements OnInit {
 
   irParaPagina(pagina: number): void {
     this.paginaAtual = pagina;
+    this.atualizarExibidos();
   }
 
   private obterFiltrosSelecionados(): ProdutoFiltros {

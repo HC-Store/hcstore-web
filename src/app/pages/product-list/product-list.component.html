@@ -61,14 +61,11 @@
         Nenhum produto encontrado para os filtros selecionados.
       </p>
 
-      <div
-        class="grid-produtos"
-        [class.apenas-um-produto]="produtosPaginados.length === 1"
-      >
+      <div #grid class="grid-produtos">
         <!-- Linha corrigida abaixo: adicionado o <a no início do elemento -->
         <a 
           class="produto-card" 
-          *ngFor="let produto of produtosPaginados" 
+          *ngFor="let produto of produtosExibidos" 
           [routerLink]="['/product-detail', produto.id]" 
           [attr.aria-label]="'Ver detalhes de ' + produto.nome"
         >
